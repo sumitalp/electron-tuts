@@ -1,0 +1,21 @@
+{
+    "appId": "com.ahsan.electron.course",
+    "directories": {
+        "output": "dist-electron"
+    },
+    "icon": "./desktopIcon.png",
+    "files": [
+        "dist-react/**/*",
+        "dist-electron/**/*"
+    ],
+    "win": {
+        "target": ["portable", "msi", "nsis"]
+    },
+    "mac": {
+        "target": "dmg"
+    },
+    "linux": {
+        "target": "AppImage",
+        "category": "Utility"
+    }
+}
