@@ -6,5 +6,6 @@
     "moduleResolution": "NodeNext",
     "skipLibCheck": true,
     "outDir": "../../dist-electron",
+    "types": ["../../types"],
   }
 }

@@ -1,20 +1,41 @@
 import osUtils from 'os-utils';
 import fs from 'fs';
+import os from 'os';
+import { BrowserWindow } from 'electron';
+import { ipcWebContentsSend } from "./utils.js";
 
 const POLLING_INTERVAL = 500;
 
-export function pollResources(){
+interface StaticData {
+    totalStorage: number;
+    cpuModel: string;
+    totalMemoryGB: number;
+}
+
+export function pollResources(mainWindow: BrowserWindow){
     setInterval(async () => {
         const cpuUsage = await getCpuUsage();
-        const ramUsage = await getRamUsage();
-        const storageData = await getStorageData();
-        console.log({cpuUsage, ramUsage, storageUsage: storageData.usage, storageTotal: storageData.total});
+        const ramUsage = getRamUsage();
+        const storageData = getStorageData();
+        ipcWebContentsSend('statistics', mainWindow.webContents,
+            {cpuUsage, ramUsage, storageUsage: storageData.usage}
+        );
     }, POLLING_INTERVAL);
 }
 
-function getCpuUsage() {
-    return new Promise((resolve) => {
+export function getStaticData(): StaticData {
+    const totalStorage = getStorageData().total;
+    const cpuModel = os.cpus()[0].model;
+    const totalMemoryGB = Math.floor(osUtils.totalmem() / 1024);
+    return {
+        totalStorage,
+        cpuModel,
+        totalMemoryGB,
+    };
+}
 
+function getCpuUsage(): Promise<number> {
+    return new Promise((resolve) => {
         osUtils.cpuUsage(resolve);
     });
 }
