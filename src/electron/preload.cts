@@ -7,7 +7,12 @@ contextBridge.exposeInMainWorld('electron', {
         ipcOn('statistics', (stats: Statistics) => {
             callback(stats)
         }),
+    subscribeChangeView: (callback) =>
+        ipcOn('changeView', (view: View) => {
+            callback(view)
+        }),
     getStaticData: () => ipcInvoke('getStaticData'),
+    sendFrameAction: (payload) => ipcSend('sendFrameAction', payload),
 } satisfies Window['electron']);
 
 function ipcInvoke<Key extends keyof EventPayloadMapping>(
@@ -25,9 +30,9 @@ function ipcOn<Key extends keyof EventPayloadMapping>(
   return () => ipcRenderer.off(key, cb);
 }
 
-// function ipcSend<Key extends keyof EventPayloadMapping>(
-//   key: Key,
-//   payload: EventPayloadMapping[Key]
-// ) {
-//   ipcRenderer.send(key, payload);
-// }
+function ipcSend<Key extends keyof EventPayloadMapping>(
+  key: Key,
+  payload: EventPayloadMapping[Key]
+) {
+  ipcRenderer.send(key, payload);
+}

@@ -1,4 +1,4 @@
-import {useMemo, useState} from 'react'
+import {useEffect, useMemo, useState} from 'react'
 import reactLogo from './assets/react.svg'
 import './App.css'
 import {useStatistics} from "./useStatistics";
@@ -7,15 +7,36 @@ import {Chart} from "./Chart";
 function App() {
   const [count, setCount] = useState(0);
   const statistics = useStatistics(10);
+  const [activeView, setActiveView] = useState<View>("CPU");
   const cpuUsages = useMemo(
+      () => statistics.map(stats => stats.cpuUsage)
+      , [statistics] );
+  const ramUsages = useMemo(
       () => statistics.map(stats => stats.ramUsage)
-      , [statistics] )
+      , [statistics] );
+  const storageUsages = useMemo(
+      () => statistics.map(stats => stats.storageUsage)
+      , [statistics] );
+  const activeUsages = useMemo(() => {
+          switch (activeView) {
+              case "CPU":
+                  return cpuUsages;
+              case "RAM":
+                  return ramUsages;
+              case "STORAGE":
+                  return storageUsages;
+          }
+      }, [activeView, cpuUsages, ramUsages, storageUsages]);
 
 
+    useEffect(() => {
+        window.electron.subscribeChangeView((view) => setActiveView(view));
+    }, []);
   return (
     <>
+        <Header />
         <div style={{height: 120}}>
-            <Chart data={cpuUsages} maxDataPoints={10} />
+            <Chart data={activeUsages} maxDataPoints={10} />
         </div>
       <div>
         <a href="https://react.dev" target="_blank">
@@ -36,6 +57,25 @@ function App() {
       </p>
     </>
   )
+}
+
+function Header() {
+  return (
+    <header>
+      <button
+        id="close"
+        onClick={() => window.electron.sendFrameAction('CLOSE')}
+      />
+      <button
+        id="minimize"
+        onClick={() => window.electron.sendFrameAction('MINIMIZE')}
+      />
+      <button
+        id="maximize"
+        onClick={() => window.electron.sendFrameAction('MAXIMIZE')}
+      />
+    </header>
+  );
 }
 
 export default App
